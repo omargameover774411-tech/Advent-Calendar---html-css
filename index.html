@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>December Advent Rewards - for pinky</title>
+
+  <!-- Google Fonts: Fredoka (Cute Rounded Display), Quicksand (Soft UI Headers), Nunito (Cozy Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+1. DESIGN TOKENS & THEME VARIABLES (ENCHANTED PINK WINTER & GOLD)
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #590d38;
+      --bg-midnight: #9e1f63;
+      --bg-nebula: #e84a93;
+
+      --glass-surface: rgba(89, 13, 56, 0.56);
+      --glass-surface-hover: rgba(124, 21, 78, 0.72);
+      --glass-locked: rgba(66, 9, 41, 0.62);
+      --glass-border: rgba(255, 224, 238, 0.24);
+
+      --gold-primary: #f6c959;
+      --gold-bright: #ffe9a8;
+      --gold-deep: #b8861e;
+      --cyan-accent: #ff9ed2;
+      --cyan-glow: rgba(255, 158, 210, 0.45);
+      --gold-glow: rgba(246, 201, 89, 0.55);
+
+      --text-main: #fff5fa;
+      --text-muted: #f7c6df;
+      --text-dim: #d896b8;
+
+      /* Rarity Color System */
+      --rarity-common-color: #93c5fd;
+      --rarity-common-glow: rgba(147, 197, 253, 0.45);
+      --rarity-common-bg: rgba(59, 130, 246, 0.18);
+
+      --rarity-rare-color: #2dd4bf;
+      --rarity-rare-glow: rgba(45, 212, 191, 0.52);
+      --rarity-rare-bg: rgba(20, 184, 166, 0.2);
+
+      --rarity-epic-color: #e879f9;
+      --rarity-epic-glow: rgba(232, 121, 249, 0.58);
+      --rarity-epic-bg: rgba(192, 38, 211, 0.24);
+
+      --rarity-legendary-color: #fbbf24;
+      --rarity-legendary-glow: rgba(251, 191, 36, 0.75);
+      --rarity-legendary-bg: rgba(245, 158, 11, 0.26);
+
+      --font-display: 'Fredoka', 'Quicksand', cursive, sans-serif;
+      --font-ui: 'Quicksand', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    /* ==========================================================================
+2. RESET & BASE LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 16% 14%, rgba(255, 194, 224, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 84% 18%, rgba(246, 201, 89, 0.26) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(255, 126, 179, 0.38) 0%, transparent 56%),
+        linear-gradient(160deg, #ff7eb3 0%, #e84a93 36%, #9e1f63 72%, #590d38 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient Starlight Grid Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(255, 240, 248, 0.14) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Fullscreen Particle Canvases */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    /* Main Container */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ==========================================================================
+3. HEADER & PROGRESS HUD
+       ========================================================================== */
+    .sanctum-header {
+      background: linear-gradient(135deg, rgba(110, 18, 69, 0.72), rgba(74, 11, 46, 0.68));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(246, 201, 89, 0.42);
+      box-shadow:
+        0 18px 45px rgba(56, 7, 35, 0.45),
+        inset 0 1px 0 rgba(255, 232, 243, 0.22);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sanctum-header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), var(--cyan-accent), var(--gold-primary), transparent);
+      opacity: 0.75;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffe2f1;
+      background: rgba(255, 126, 179, 0.24);
+      border: 1px solid rgba(255, 194, 224, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .debug-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fde047;
+      background: rgba(234, 179, 8, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.2);
+    }
+
+    .sanctum-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.9vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: linear-gradient(180deg, #ffffff 15%, #ffe699 65%, #d69e2e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 24px rgba(246, 201, 89, 0.22);
+      line-height: 1.18;
+    }
+
+    .sanctum-subtitle {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* HUD Controls & Progress Bar */
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 260px;
+    }
+
+    .progress-card {
+      flex: 1;
+      min-width: 210px;
+      max-width: 340px;
+      background: rgba(66, 9, 41, 0.62);
+      border: 1px solid rgba(255, 214, 234, 0.2);
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .progress-label {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.74rem;
+    }
+
+    .progress-count {
+      color: var(--gold-bright);
+      letter-spacing: 0.02em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan-accent), var(--gold-primary), #fff1b8);
+      box-shadow: 0 0 12px rgba(246, 201, 89, 0.65);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: barShimmer 2.4s infinite linear;
+    }
+
+    @keyframes barShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(124, 21, 78, 0.75);
+      color: var(--text-main);
+      border: 1px solid rgba(246, 201, 89, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 6px 18px rgba(56, 7, 35, 0.35);
+      min-height: 46px;
+    }
+
+    .sound-btn:hover {
+      background: rgba(158, 31, 99, 0.9);
+      border-color: var(--gold-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(246, 201, 89, 0.28);
+    }
+
+    .sound-btn:active {
+      transform: translateY(0);
+    }
+
+    .sound-btn.muted {
+      border-color: rgba(255, 214, 234, 0.22);
+      color: var(--text-muted);
+      background: rgba(66, 9, 41, 0.62);
+    }
+
+    /* ==========================================================================
+4. 24-DAY ADVENT CALENDAR GRID & DOOR STATES
+       ========================================================================== */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1060px) {
+      .calendar-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .calendar-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .sanctum-header {
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .calendar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    /* 3D Perspective Door Container */
+    .door-slot {
+      perspective: 1100px;
+      aspect-ratio: 4 / 4.45;
+      min-height: 142px;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .door-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    /* Opened State Flip */
+    .door-slot.state-opened .door-card {
+      transform: rotateY(180deg);
+    }
+
+    /* Shared Face Styling */
+    .door-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 12px;
+      overflow: hidden;
+    }
+
+    /* ---------------- FRONT FACE (Locked & Unlocked) ---------------- */
+    .door-front {
+      background: var(--glass-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Ornate Corner Filigree Dots */
+    .door-front::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .door-top-tag {
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      z-index: 2;
+    }
+
+    .door-number {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.2vw, 2.65rem);
+      font-weight: 700;
+      line-height: 1;
+      z-index: 2;
+      transition: transform 0.28s ease;
+    }
+
+    .door-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      z-index: 2;
+      letter-spacing: 0.03em;
+    }
+
+    /* ---------------- STATE 1: LOCKED (FUTURE DAYS) ---------------- */
+    .door-slot.state-locked .door-front {
+      background: var(--glass-locked);
+      border-color: rgba(255, 205, 229, 0.16);
+      box-shadow: 0 6px 18px rgba(56, 7, 35, 0.36);
+    }
+
+    .door-slot.state-locked .door-number {
+      color: rgba(247, 198, 223, 0.52);
+    }
+
+    .door-slot.state-locked .door-top-tag {
+      color: rgba(216, 150, 184, 0.78);
+    }
+
+    .door-slot.state-locked .door-status-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-dim);
+      border: 1px solid rgba(255, 214, 234, 0.15);
+    }
+
+    .door-slot.state-locked:hover .door-front {
+      border-color: rgba(255, 214, 234, 0.34);
+    }
+
+    /* Shake Animation on Locked Click */
+    @keyframes doorShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-7px) rotate(-1.5deg); }
+      36% { transform: translateX(7px) rotate(1.5deg); }
+      54% { transform: translateX(-5px) rotate(-1deg); }
+      72% { transform: translateX(5px) rotate(1deg); }
+      90% { transform: translateX(-2px); }
+    }
+
+    .door-slot.shake {
+      animation: doorShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* ---------------- STATE 2: UNLOCKED & READY ---------------- */
+    .door-slot.state-unlocked .door-front {
+      background: linear-gradient(155deg, rgba(168, 32, 105, 0.84), rgba(98, 15, 61, 0.9));
+      border: 1.5px solid rgba(246, 201, 89, 0.78);
+      animation: readyPulse 2.8s infinite ease-in-out;
+    }
+
+    /* Diagonal Idle Shimmer Sweep */
+    .door-slot.state-unlocked .door-front::after {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -80%;
+      width: 55%;
+      height: 220%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 238, 173, 0.22),
+        rgba(255, 158, 210, 0.22),
+        transparent
+      );
+      transform: rotate(26deg);
+      animation: idleSweep 4.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes readyPulse {
+      0%, 100% {
+        box-shadow:
+          0 10px 26px rgba(0, 0, 0, 0.5),
+          0 0 14px rgba(246, 201, 89, 0.28),
+          inset 0 0 14px rgba(246, 201, 89, 0.12);
+        border-color: rgba(246, 201, 89, 0.65);
+      }
+      50% {
+        box-shadow:
+          0 14px 32px rgba(0, 0, 0, 0.55),
+          0 0 26px rgba(246, 201, 89, 0.58),
+          0 0 38px rgba(255, 158, 210, 0.28),
+          inset 0 0 20px rgba(246, 201, 89, 0.24);
+        border-color: #ffe699;
+      }
+    }
+
+    @keyframes idleSweep {
+      0%, 45% { left: -85%; }
+      85%, 100% { left: 145%; }
+    }
+
+    .door-slot.state-unlocked .door-number {
+      background: linear-gradient(180deg, #ffffff 10%, #ffe699 65%, #f6c959 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(246, 201, 89, 0.35));
+    }
+
+    .door-slot.state-unlocked .door-top-tag {
+      color: var(--gold-bright);
+    }
+
+    .door-slot.state-unlocked .door-status-pill {
+      background: linear-gradient(90deg, rgba(246, 201, 89, 0.26), rgba(255, 158, 210, 0.24));
+      color: #fff6d6;
+      border: 1px solid rgba(246, 201, 89, 0.55);
+      box-shadow: 0 0 12px rgba(246, 201, 89, 0.25);
+    }
+
+    /* Hover Lift & Subtle 3D Tilt on Unlocked Doors */
+    .door-slot.state-unlocked:hover .door-card {
+      transform: translateY(-6px) rotateX(6deg) rotateY(-5deg) scale(1.025);
+    }
+
+    .door-slot.state-unlocked:hover .door-number {
+      transform: scale(1.08);
+    }
+
+    /* Today Special Crown Marker */
+    .today-ribbon {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan-accent);
+      box-shadow: 0 0 10px var(--cyan-accent), 0 0 18px var(--cyan-accent);
+    }
+
+    /* ---------------- STATE 3: OPENED (BACK FACE REVEAL) ---------------- */
+    .door-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, rgba(118, 20, 74, 0.92), rgba(66, 9, 41, 0.96));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid var(--card-rarity-color, rgba(246, 201, 89, 0.45));
+      box-shadow:
+        0 10px 26px rgba(56, 7, 35, 0.52),
+        inset 0 0 22px var(--card-rarity-bg, rgba(246, 201, 89, 0.14));
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .door-slot.state-opened:hover .door-card {
+      transform: rotateY(180deg) translateY(-4px) scale(1.02);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .opened-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-ui);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .opened-rarity-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--card-rarity-color);
+      box-shadow: 0 0 8px var(--card-rarity-color);
+    }
+
+    .opened-preview-art {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--card-rarity-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .opened-preview-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .opened-preview-art svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .opened-title {
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .opened-inspect-hint {
+      font-family: var(--font-ui);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--card-rarity-color);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+    }
+
+    /* ==========================================================================
+5. LOOT-REVEAL & PASSWORD RESET MODALS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(48, 6, 30, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loot-modal {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(165deg, rgba(132, 22, 82, 0.94), rgba(68, 9, 42, 0.97));
+      border: 2px solid var(--modal-rarity-color, var(--gold-primary));
+      border-radius: 26px;
+      padding: 28px 26px 26px;
+      position: relative;
+      text-align: center;
+      box-shadow:
+        0 28px 70px rgba(45, 5, 28, 0.78),
+        0 0 55px var(--modal-rarity-glow, rgba(246, 201, 89, 0.48)),
+        inset 0 1px 0 rgba(255, 232, 243, 0.28);
+      transform: scale(0.84) translateY(22px);
+      transition: transform 0.42s cubic-bezier(0.18, 1.25, 0.35, 1);
+      overflow: hidden;
+    }
+
+    .modal-backdrop.active .loot-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Rotating Radial Aura Behind Reward */
+    .modal-aura {
+      position: absolute;
+      top: -90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, var(--modal-rarity-glow) 0%, transparent 68%);
+      pointer-events: none;
+      z-index: 0;
+      animation: auraBreathe 3.2s infinite ease-in-out;
+    }
+
+    @keyframes auraBreathe {
+      0%, 100% { opacity: 0.72; transform: translateX(-50%) scale(0.95); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+    }
+
+    .modal-close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close-x:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      transform: rotate(90deg);
+    }
+
+    .modal-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .modal-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-day-badge {
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .modal-rarity-badge {
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--modal-rarity-color);
+      background: var(--modal-rarity-bg);
+      border: 1px solid var(--modal-rarity-color);
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 0 14px var(--modal-rarity-glow);
+    }
+
+    /* Reward Image Container (Cleanly hidden via .hidden when image === "") */
+    .modal-image-frame {
+      width: 156px;
+      height: 156px;
+      margin: 6px auto 2px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.35));
+      border: 1.5px solid var(--modal-rarity-color);
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.55),
+        0 0 28px var(--modal-rarity-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 10px;
+      animation: floatReward 3.4s infinite ease-in-out;
+    }
+
+    .modal-image-frame.hidden {
+      display: none !important;
+    }
+
+    @keyframes floatReward {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .modal-image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 3vw, 1.85rem);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.22;
+      text-shadow: 0 2px 16px var(--modal-rarity-glow);
+    }
+
+    .modal-description {
+      font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.62;
+      color: #ffe8f3;
+      background: rgba(54, 7, 33, 0.55);
+      border: 1px solid rgba(255, 214, 234, 0.16);
+      border-radius: 16px;
+      padding: 14px 16px;
+      width: 100%;
+    }
+
+    .modal-description strong {
+      color: var(--gold-bright);
+    }
+
+    .modal-description em {
+      color: var(--cyan-accent);
+    }
+
+    .modal-claim-btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 16px;
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #360721;
+      background: linear-gradient(135deg, #ffe699 0%, #f6c959 55%, #d99b26 100%);
+      box-shadow:
+        0 8px 24px rgba(246, 201, 89, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .modal-claim-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 12px 30px rgba(246, 201, 89, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .modal-claim-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Password Reset Dialog */
+    .reset-modal {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(165deg, rgba(132, 22, 82, 0.96), rgba(68, 9, 42, 0.98));
+      border: 1.5px solid rgba(255, 158, 210, 0.55);
+      border-radius: 24px;
+      padding: 26px 24px 22px;
+      position: relative;
+      text-align: center;
+      box-shadow:
+        0 24px 60px rgba(45, 5, 28, 0.82),
+        0 0 36px rgba(255, 126, 179, 0.35),
+        inset 0 1px 0 rgba(255, 232, 243, 0.24);
+      transform: scale(0.88) translateY(16px);
+      transition: transform 0.32s cubic-bezier(0.18, 1.25, 0.35, 1);
+    }
+
+    .modal-backdrop.active .reset-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .reset-modal.shake {
+      animation: doorShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .reset-modal-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .reset-modal-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .reset-pin-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 194, 224, 0.4);
+      background: rgba(48, 6, 30, 0.72);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: 0.32em;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reset-pin-input:focus {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 16px rgba(246, 201, 89, 0.35);
+    }
+
+    .reset-error-msg {
+      min-height: 20px;
+      margin-top: 8px;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fda4af;
+    }
+
+    .reset-modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .reset-cancel-btn,
+    .reset-confirm-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-family: var(--font-ui);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reset-cancel-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 214, 234, 0.24);
+      color: var(--text-muted);
+    }
+
+    .reset-cancel-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    .reset-confirm-btn {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      border: 1px solid rgba(255, 228, 230, 0.4);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.4);
+    }
+
+    .reset-confirm-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.55);
+    }
+
+    /* ==========================================================================
+6. TOAST NOTIFICATION & FOOTER
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(94, 14, 58, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 182, 217, 0.55);
+      box-shadow: 0 14px 36px rgba(45, 5, 28, 0.65), 0 0 20px rgba(255, 126, 179, 0.32);
+      color: var(--text-main);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast-container.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sanctum-footer {
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 20px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--text-dim);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .reset-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Snow & Golden Stardust Canvas -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Foreground Confetti Burst Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Application Shell -->
+  <div class="app-shell">
+    <!-- Top Game HUD Header -->
+    <header class="sanctum-header">
+      <div class="brand-block">
+        <div class="eyebrow-row">
+          <span class="date-pill" id="current-date-display">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span id="date-text">Loading Date...</span>
+          </span>
+          <span class="debug-badge" id="debug-badge" style="display: none;">
+            ✦ Creator Override: Dec <span id="debug-day-num"></span>
+          </span>
+        </div>
+        <h1 class="sanctum-title">December Advent Rewards - for pinky</h1>
+        <p class="sanctum-subtitle">come here everyday for rewards, baby.</p>
+      </div>
+
+      <div class="hud-controls">
+        <!-- Claimed Progress Bar -->
+        <div class="progress-card" role="region" aria-label="Claimed Gifts Progress">
+          <div class="progress-meta">
+            <span class="progress-label">Rewards</span>
+            <span class="progress-count" id="progress-text">0 / 24 Claimed</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Audio Mute / Unmute Button -->
+        <button type="button" class="sound-btn" id="sound-toggle-btn" aria-label="Toggle Sound Effects">
+          <span id="sound-icon"></span>
+          <span id="sound-label">Sound On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 24-Day Responsive Calendar Grid -->
+    <main>
+      <section class="calendar-grid" id="calendar-grid" aria-label="24-Day Advent Calendar"></section>
+    </main>
+  </div>
+
+  <!-- Discreet Footer with Creator Reset Tool -->
+  <footer class="sanctum-footer">
+    <span>✦ For my pink • I love you ♡ </span>
+    <div class="reset-controls">
+      <button type="button" class="reset-btn" id="reset-progress-btn">Reset Progress</button>   
+    </div>
+  </footer>
+
+  <!-- Loot-Reveal Modal -->
+  <div class="modal-backdrop" id="loot-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-reward-title">
+    <div class="loot-modal" id="loot-modal">
+      <div class="modal-aura"></div>
+      <button type="button" class="modal-close-x" id="modal-close-x" aria-label="Close Reward Modal">&times;</button>
+
+      <div class="modal-content">
+        <div class="modal-meta-row">
+          <span class="modal-day-badge" id="modal-day-label">December 1</span>
+          <span class="modal-rarity-badge" id="modal-rarity-label">Legendary</span>
+        </div>
+
+        <!-- Reward Image Frame (Automatically hidden if reward.image === "") -->
+        <div class="modal-image-frame" id="modal-image-frame">
+          <img id="modal-reward-img" src="" alt="Reward Artwork" />
+        </div>
+
+        <h2 class="modal-title" id="modal-reward-title">Reward Title</h2>
+        <div class="modal-description" id="modal-reward-text">Reward description goes here.</div>
+
+        <button type="button" class="modal-claim-btn" id="modal-claim-btn">Collect & Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password-Protected Reset Modal -->
+  <div class="modal-backdrop" id="reset-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="reset-modal" id="reset-modal">
+      <button type="button" class="modal-close-x" id="reset-close-x" aria-label="Close Reset Dialog">&times;</button>
+      <h3 class="reset-modal-title" id="reset-modal-title">Reset Progress</h3>
+      <p class="reset-modal-desc">Enter password to clear all saved calendar progress.</p>
+      <form id="reset-password-form" autocomplete="off">
+        <input
+          type="password"
+          id="reset-pin-input"
+          class="reset-pin-input"
+          inputmode="numeric"
+          maxlength="8"
+          placeholder="••••"
+          aria-label="Reset Password"
+        />
+        <div class="reset-error-msg" id="reset-error-msg"></div>
+        <div class="reset-modal-actions">
+          <button type="button" class="reset-cancel-btn" id="reset-cancel-btn">Cancel</button>
+          <button type="submit" class="reset-confirm-btn">Unlock & Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sleek Floating Toast Notification -->
+  <div class="toast-container" id="toast-notification" role="status" aria-live="polite">
+    <span id="toast-icon">🔒</span>
+    <span id="toast-message">Patience! Unlocks on December 1</span>
+  </div>
+
+  <script>
+    /* ============================================================================
+1. CREATOR CONFIGURATION & REWARDS POOL (EDIT HERE!)
+       ============================================================================ */
+
+    /**
+- CREATOR TESTING OVERRIDE:
+- Set to `null` for real-world calendar date gating.
+- Set to a number `1` through `24` (e.g., `5` or `24`) to simulate that day of December!
+     */
+    const DEBUG_OVERRIDE_DAY = null;
+
+    /**
+- GENERAL APP SETTINGS:
+- - TOTAL_DAYS: Number of doors on the calendar (default: 24).
+- - RANDOMIZE_REWARDS:
+-     true  = Daily Mystery Box mode (draws a random unclaimed reward from REWARDS_POOL
+-             and permanently binds it to that day in localStorage).
+-     false = Sequential mode (Day 1 gives index 0, Day 2 gives index 1, etc.).
+- - RESET_PASSWORD: Password required to reset calendar progress.
+- - STORAGE_KEY: Unique key for saving user progress in localStorage.
+     */
+    const CONFIG = {
+      TOTAL_DAYS: 24,
+      RANDOMIZE_REWARDS: true,
+      RESET_PASSWORD: "0513",
+      STORAGE_KEY: "pink_winter_advent_v1"
+    };
+
+    /**
+- Helper to generate crisp embedded SVG data-URI artwork so all 24 default rewards
+- render vibrant fantasy icons offline with zero broken links.
+- (You can replace any `image` property below with a standard URL like "images/gift1.png"
+- or leave it as "" to cleanly hide the image container.)
+     */
+    function createRewardArt(emoji, bgStart, bgEnd, ringColor) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+          <defs>
+            <radialGradient id="g" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="${bgStart}" />
+              <stop offset="100%" stop-color="${bgEnd}" />
+            </radialGradient>
+          </defs>
+          <rect width="160" height="160" rx="26" fill="url(#g)" />
+          <circle cx="80" cy="80" r="60" fill="none" stroke="${ringColor}" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+          <circle cx="80" cy="80" r="46" fill="rgba(255,255,255,0.06)" />
+          <text x="80" y="98" font-size="64" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${emoji}</text>
+        </svg>
+      `.trim();
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    /**
+- 24-ITEM REWARDS POOL (ORGANIZED BY RARITY)
+- Supported rarities: "legendary", "epic", "rare", "common"
+     */
+    const REWARDS_POOL = [
+      // =========================================================================
+      // LEGENDARY REWARDS (4)
+      // =========================================================================
+      {
+        title: "Angel decoration",
+        rarity: "legendary",
+        image: "Angel.png",
+        text: "Discord angel decoration for my angel pink"
+      },
+      {
+        title: "Bunny decoration",
+        rarity: "legendary",
+        image: "bunny.png",
+        text: "For honey bunny"
+      },
+      {
+        title: "Bonsai nameplate",
+        rarity: "legendary",
+        image: "bonsai.png",
+        text: "Discord bonsai cherry nameplate"
+      },
+      {
+        title: "Aurora Borealis Scroll",
+        rarity: "legendary",
+        image: "Meow.png",
+        text: "Meow meow cat profile frame"
+      },
+
+      // =========================================================================
+      // EPIC REWARDS (6)
+      // =========================================================================
+      {
+        title: "Edge of Tomorrow (2014)",
+        rarity: "epic",
+        image: "Edge.png",
+        text: "A movie for us to watch together."
+      },
+      {
+        title: "Knives Out (2019)",
+        rarity: "epic",
+        image: "Knives.png",
+        text: "A movie for us to watch together."
+      },
+      {
+        title: "Parasite (2019)",
+        rarity: "epic",
+        image: "parasite.png",
+        text: "A movie for us to watch together."
+      },
+      {
+        title: "Baby Driver (2017)",
+        rarity: "epic",
+        image: "babydriver.png",
+        text: "A movie for us to watch together."
+      },
+      {
+        title: "Game Night (2018)",
+        rarity: "epic",
+        image: "gamenight.png",
+        text: "A movie for us to watch together."
+      },
+      {
+        title: "Train to Busan (2016)",
+        rarity: "epic",
+        image: "ttb.png",
+        text: "A movie for us to watch together."
+      },
+
+      // =========================================================================
+      // RARE REWARDS (6)
+      // =========================================================================
+      {
+        title: "Free 3 questions",
+        rarity: "rare",
+        image: createRewardArt("❓", "#1e3a8a", "#090d16", "#38e8ff"),
+        text: "You have free 3 questions to ask me."
+      },
+      {
+        title: "Matching pfps",
+        rarity: "rare",
+        image: "match1.png",
+        text: "We have to match with this matching <3"
+      },
+      {
+        title: "LockScreen",
+        rarity: "rare",
+        image: "lock.png",
+        text: "we match this on our phones lock screens :) "
+      },
+      {
+        title: "Music",
+        rarity: "rare",
+        image: createRewardArt("🎵", "#1e293b", "#090d16", "#38e8ff"),
+        text: "you give me 5 songs that i can only listen too in play list for the whole day"
+      },
+      {
+        title: "Escape",
+        rarity: "rare",
+        image: createRewardArt("🏃‍♂️‍➡️", "#115e59", "#042f2e", "#5eead4"),
+        text: "you have a forever one time permission to escape a question /movie pick / a problem between us with no consequences. use carefully"
+      },
+      {
+        title: "One Real Favor",
+        rarity: "rare",
+        image: createRewardArt("✋", "#0369a1", "#082032", "#38e8ff"),
+        text: "I can do you one favor you want"
+      },
+
+      // =========================================================================
+      // COMMON REWARDS (8)
+      // =========================================================================
+      {
+        title: "Matching pfps",
+        rarity: "common",
+        image: "match2.png",
+        text: "A pfp to match for the rest of the month."
+      },
+      {
+        title: "Luck",
+        rarity: "common",
+        image: createRewardArt("🍀", "#451a03", "#1c1917", "#fbbf24"),
+        text: "Gives you 2x luck on tomorrow roll"
+      },
+      {
+        title: "1 hour call",
+        rarity: "common",
+        image: createRewardArt("📞", "#78350f", "#271409", "#fcd34d"),
+        text: "Redeem when you feel no one wanna call it give you 1 hour call if possible"
+      },
+      {
+        title: "Valorant selection",
+        rarity: "common",
+        image: createRewardArt("🔫", "#881337", "#1f0913", "#fda4af"),
+        text: "Next time we play valorant you get to choose what agent and guns should i use for the whole day"
+      },
+      {
+        title: "useless speech number 1",
+        rarity: "common",
+        image: createRewardArt("💬", "#064e3b", "#052e16", "#6ee7b7"),
+        text: "Let’s be real: if every single door had a Legendary prize behind it, the good ones wouldn’t even feel special. Today’s slot is strictly here to balance the drop rates. Take the Common pull with grace and try again tomorrow."
+      },
+      {
+        title: "useless speech number 2",
+        rarity: "common",
+        image: createRewardArt("🧦", "#7f1d1d", "#1f0909", "#fca5a5"),
+        text: "Congratulations. Against all odds, you clicked a button and unlocked a reward with zero monetary value. Most people would rage-quit after a pull this empty, yet here you are, handling it like a pro. Truly inspiring stuff."
+      },
+      {
+        title: "loading",
+        rarity: "common",
+        image: createRewardArt("🔃", "#7c2d12", "#1c0d06", "#fdba74"),
+        text: "Consider this a loading screen tip between the actual prizes: drink some water, fix your posture, and remember that the good drops are still sitting in the pool waiting for you. That’s it. That’s the whole reward."
+      },
+      {
+        title: "matching pfp",
+        rarity: "common",
+        image: "match3.png",
+        text: "a pfp picture to match for the whole month."
+      }
+    ];
+
+    /* ============================================================================
+2. RARITY STYLING MAP
+       ============================================================================ */
+    const RARITY_STYLES = {
+      common: {
+        label: "Common",
+        color: "var(--rarity-common-color)",
+        glow: "var(--rarity-common-glow)",
+        bg: "var(--rarity-common-bg)",
+        confettiCount: 45
+      },
+      rare: {
+        label: "Rare",
+        color: "var(--rarity-rare-color)",
+        glow: "var(--rarity-rare-glow)",
+        bg: "var(--rarity-rare-bg)",
+        confettiCount: 75
+      },
+      epic: {
+        label: "Epic",
+        color: "var(--rarity-epic-color)",
+        glow: "var(--rarity-epic-glow)",
+        bg: "var(--rarity-epic-bg)",
+        confettiCount: 110
+      },
+      legendary: {
+        label: "Legendary",
+        color: "var(--rarity-legendary-color)",
+        glow: "var(--rarity-legendary-glow)",
+        bg: "var(--rarity-legendary-bg)",
+        confettiCount: 165
+      }
+    };
+
+    /* ============================================================================
+3. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND FILES)
+       ============================================================================ */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (!this.muted) {
+          this.ensureContext();
+          this.playSubtleClick();
+        }
+        return this.muted;
+      }
+
+      playSubtleClick() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.07);
+
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      /* Dull thud when clicking a locked future day */
+      playLockedThud() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+
+      /* Celebratory harmonic chime scaled by reward rarity */
+      playLootChime(rarity = "common") {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const chords = {
+          common: [523.25, 659.25, 783.99],               // C5, E5, G5
+          rare: [523.25, 659.25, 783.99, 987.77],         // Cmaj7
+          epic: [587.33, 739.99, 880.00, 1174.66, 1318.5],// Dmaj9
+          legendary: [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98] // Radiant Celestial Fanfare
+        };
+
+        const notes = chords[rarity] || chords.common;
+
+        notes.forEach((freq, idx) => {
+          const start = now + idx * 0.065;
+          const duration = rarity === "legendary" ? 1.15 : 0.85;
+
+          const osc = this.ctx.createOscillator();
+          const shimmerOsc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+
+          shimmerOsc.type = "triangle";
+          shimmerOsc.frequency.setValueAtTime(freq * 2, start);
+
+          const shimmerGain = this.ctx.createGain();
+          shimmerGain.gain.setValueAtTime(0.03, start);
+          shimmerGain.gain.exponentialRampToValueAtTime(0.0008, start + duration * 0.7);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.13, start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0008, start + duration);
+
+          osc.connect(gain);
+          shimmerOsc.connect(shimmerGain);
+          shimmerGain.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(start);
+          shimmerOsc.start(start);
+          osc.stop(start + duration + 0.02);
+          shimmerOsc.stop(start + duration + 0.02);
+        });
+      }
+    }
+
+    const soundFX = new SoundEngine();
+
+    /* ============================================================================
+4. BACKGROUND SNOW & CONFETTI PARTICLE CANVASES
+       ============================================================================ */
+    (function initParticleSystems() {
+      const snowCanvas = document.getElementById("snow-canvas");
+      const snowCtx = snowCanvas.getContext("2d");
+
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      function resizeCanvases() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        snowCanvas.width = width;
+        snowCanvas.height = height;
+        confettiCanvas.width = width;
+        confettiCanvas.height = height;
+      }
+
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+
+      // Create ambient snowflakes + golden stardust motes
+      const particleCount = Math.min(95, Math.floor((width * height) / 14000));
+      const snowParticles = Array.from({ length: particleCount }, (_, i) => {
+        const isGoldStardust = i % 5 === 0;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: isGoldStardust ? Math.random() * 2.1 + 1.1 : Math.random() * 2.4 + 0.8,
+          speedY: Math.random() * 0.75 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.45,
+          driftPhase: Math.random() * Math.PI * 2,
+          alpha: Math.random() * 0.55 + 0.25,
+          gold: isGoldStardust
+        };
+      });
+
+      let confettiPieces = [];
+
+      window.triggerConfettiBurst = function (rarity = "common") {
+        const palettes = {
+          common: ["#93c5fd", "#e0f2fe", "#ffffff", "#60a5fa"],
+          rare: ["#2dd4bf", "#38e8ff", "#a7f3d0", "#ffffff"],
+          epic: ["#e879f9", "#c084fc", "#f472b6", "#38e8ff", "#ffffff"],
+          legendary: ["#fbbf24", "#fde047", "#f59e0b", "#ff9ed2", "#ffffff"]
+        };
+
+        const colors = palettes[rarity] || palettes.common;
+        const count = (RARITY_STYLES[rarity] || RARITY_STYLES.common).confettiCount;
+        const originX = width * 0.5;
+        const originY = height * 0.46;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const velocity = Math.random() * 11 + 4;
+          confettiPieces.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * velocity,
+            vy: Math.sin(angle) * velocity - 3.5,
+            size: Math.random() * 7 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 12,
+            gravity: 0.24,
+            drag: 0.985,
+            alpha: 1,
+            shape: Math.random() > 0.35 ? "rect" : "diamond"
+          });
+        }
+      };
+
+      function animateParticles() {
+        // 1. Render Snow & Stardust
+        snowCtx.clearRect(0, 0, width, height);
+        for (const p of snowParticles) {
+          p.driftPhase += 0.015;
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.driftPhase) * 0.25;
+
+          if (p.y > height + 8) {
+            p.y = -8;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 8) p.x = -8;
+          if (p.x < -8) p.x = width + 8;
+
+          snowCtx.beginPath();
+          snowCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          if (p.gold) {
+            snowCtx.fillStyle = `rgba(246, 201, 89, ${p.alpha})`;
+            snowCtx.shadowColor = "rgba(246, 201, 89, 0.8)";
+            snowCtx.shadowBlur = 8;
+          } else {
+            snowCtx.fillStyle = `rgba(255, 232, 245, ${p.alpha * 0.8})`;
+            snowCtx.shadowBlur = 0;
+          }
+          snowCtx.fill();
+        }
+        snowCtx.shadowBlur = 0;
+
+        // 2. Render Confetti Burst (when active)
+        if (confettiPieces.length > 0) {
+          confettiCtx.clearRect(0, 0, width, height);
+          for (let i = confettiPieces.length - 1; i >= 0; i--) {
+            const c = confettiPieces[i];
+            c.vx *= c.drag;
+            c.vy = c.vy * c.drag + c.gravity;
+            c.x += c.vx;
+            c.y += c.vy;
+            c.rotation += c.rotSpeed;
+            c.alpha -= 0.011;
+
+            if (c.alpha <= 0 || c.y > height + 30) {
+              confettiPieces.splice(i, 1);
+              continue;
+            }
+
+            confettiCtx.save();
+            confettiCtx.translate(c.x, c.y);
+            confettiCtx.rotate((c.rotation * Math.PI) / 180);
+            confettiCtx.globalAlpha = Math.max(0, c.alpha);
+            confettiCtx.fillStyle = c.color;
+
+            if (c.shape === "diamond") {
+              confettiCtx.beginPath();
+              confettiCtx.moveTo(0, -c.size * 0.65);
+              confettiCtx.lineTo(c.size * 0.5, 0);
+              confettiCtx.lineTo(0, c.size * 0.65);
+              confettiCtx.lineTo(-c.size * 0.5, 0);
+              confettiCtx.closePath();
+              confettiCtx.fill();
+            } else {
+              confettiCtx.fillRect(-c.size / 2, -c.size / 3, c.size, c.size * 0.65);
+            }
+            confettiCtx.restore();
+          }
+        } else {
+          confettiCtx.clearRect(0, 0, width, height);
+        }
+
+        requestAnimationFrame(animateParticles);
+      }
+
+      requestAnimationFrame(animateParticles);
+    })();
+
+    /* ============================================================================
+5. DATE-GATING, PERSISTENCE & REWARD ENGINE
+       ============================================================================ */
+    const StateManager = {
+      data: {
+        openedDays: {},     // e.g. { "1": true, "2": true }
+        assignedRewards: {} // e.g. { "1": 14, "2": 3 } (maps day number -> index in REWARDS_POOL)
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              this.data.openedDays = parsed.openedDays || {};
+              this.data.assignedRewards = parsed.assignedRewards || {};
+            }
+          }
+        } catch (err) {
+          console.warn("Unable to read Advent Calendar progress from localStorage:", err);
+        }
+      },
+
+      save() {
+        try {
+          localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(this.data));
+        } catch (err) {
+          console.warn("Unable to save Advent Calendar progress to localStorage:", err);
+        }
+      },
+
+      reset() {
+        this.data = { openedDays: {}, assignedRewards: {} };
+        try {
+          localStorage.removeItem(CONFIG.STORAGE_KEY);
+        } catch (err) {
+          console.warn("Unable to clear localStorage:", err);
+        }
+      },
+
+      isOpened(day) {
+        return Boolean(this.data.openedDays[String(day)]);
+      },
+
+      getOpenedCount() {
+        return Object.keys(this.data.openedDays).filter((d) => {
+          const n = Number(d);
+          return n >= 1 && n <= CONFIG.TOTAL_DAYS && this.data.openedDays[d];
+        }).length;
+      },
+
+      /**
+- Permanently binds a reward from REWARDS_POOL to a given day when first opened.
+       */
+      claimDay(day) {
+        const key = String(day);
+        const isFirstClaim = !this.data.openedDays[key];
+
+        if (this.data.assignedRewards[key] === undefined) {
+          let chosenIndex = (day - 1) % REWARDS_POOL.length;
+
+          if (CONFIG.RANDOMIZE_REWARDS) {
+            const usedIndices = new Set(Object.values(this.data.assignedRewards));
+            const availableIndices = [];
+            for (let i = 0; i < REWARDS_POOL.length; i++) {
+              if (!usedIndices.has(i)) {
+                availableIndices.push(i);
+              }
+            }
+
+            if (availableIndices.length > 0) {
+              chosenIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+            } else {
+              chosenIndex = Math.floor(Math.random() * REWARDS_POOL.length);
+            }
+          }
+
+          this.data.assignedRewards[key] = chosenIndex;
+        }
+
+        this.data.openedDays[key] = true;
+        this.save();
+
+        const rewardIndex = this.data.assignedRewards[key];
+        return {
+          reward: REWARDS_POOL[rewardIndex] || REWARDS_POOL[0],
+          isFirstClaim
+        };
+      },
+
+      getAssignedReward(day) {
+        const idx = this.data.assignedRewards[String(day)];
+        if (idx === undefined) return null;
+        return REWARDS_POOL[idx] || REWARDS_POOL[0];
+      }
+    };
+
+    /**
+- Determines which day of December is currently active for unlocking.
+- - If DEBUG_OVERRIDE_DAY is set (1..24), uses that value.
+- - Otherwise checks local Date():
+-     - In December (month === 11): returns date.getDate() (1..31).
+-     - Before December (month < 11): returns 0 (all doors locked until Dec 1).
+     */
+    function getEffectiveDecemberDay() {
+      if (typeof DEBUG_OVERRIDE_DAY === "number" && !Number.isNaN(DEBUG_OVERRIDE_DAY)) {
+        return Math.max(0, Math.min(CONFIG.TOTAL_DAYS, Math.floor(DEBUG_OVERRIDE_DAY)));
+      }
+      const now = new Date();
+      const month = now.getMonth(); // 0 = Jan, 11 = Dec
+      if (month === 11) {
+        return now.getDate();
+      }
+      return 0;
+    }
+
+    /* ============================================================================
+6. UI RENDERING & INTERACTION CONTROLLER
+       ============================================================================ */
+    const gridEl = document.getElementById("calendar-grid");
+    const dateTextEl = document.getElementById("date-text");
+    const debugBadgeEl = document.getElementById("debug-badge");
+    const debugDayNumEl = document.getElementById("debug-day-num");
+    const progressTextEl = document.getElementById("progress-text");
+    const progressFillEl = document.getElementById("progress-fill");
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+    const soundIconEl = document.getElementById("sound-icon");
+    const soundLabelEl = document.getElementById("sound-label");
+
+    // Loot Modal DOM references
+    const modalBackdrop = document.getElementById("loot-modal-backdrop");
+    const lootModalEl = document.getElementById("loot-modal");
+    const modalDayLabel = document.getElementById("modal-day-label");
+    const modalRarityLabel = document.getElementById("modal-rarity-label");
+    const modalImageFrame = document.getElementById("modal-image-frame");
+    const modalRewardImg = document.getElementById("modal-reward-img");
+    const modalRewardTitle = document.getElementById("modal-reward-title");
+    const modalRewardText = document.getElementById("modal-reward-text");
+    const modalCloseX = document.getElementById("modal-close-x");
+    const modalClaimBtn = document.getElementById("modal-claim-btn");
+
+    // Password Reset Modal DOM references
+    const resetBtn = document.getElementById("reset-progress-btn");
+    const resetModalBackdrop = document.getElementById("reset-modal-backdrop");
+    const resetModalEl = document.getElementById("reset-modal");
+    const resetCloseX = document.getElementById("reset-close-x");
+    const resetCancelBtn = document.getElementById("reset-cancel-btn");
+    const resetPasswordForm = document.getElementById("reset-password-form");
+    const resetPinInput = document.getElementById("reset-pin-input");
+    const resetErrorMsg = document.getElementById("reset-error-msg");
+
+    // Toast DOM references
+    const toastEl = document.getElementById("toast-notification");
+    const toastMessageEl = document.getElementById("toast-message");
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastMessageEl.textContent = message;
+      toastEl.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("visible");
+      }, 2800);
+    }
+
+    function updateSoundButtonUI() {
+      if (soundFX.muted) {
+        soundToggleBtn.classList.add("muted");
+        soundLabelEl.textContent = "Muted";
+        soundIconEl.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>`;
+      } else {
+        soundToggleBtn.classList.remove("muted");
+        soundLabelEl.textContent = "Sound On";
+        soundIconEl.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>`;
+      }
+    }
+
+    function updateHeaderAndProgress() {
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+      dateTextEl.textContent = formattedDate;
+
+      if (typeof DEBUG_OVERRIDE_DAY === "number" && !Number.isNaN(DEBUG_OVERRIDE_DAY)) {
+        debugBadgeEl.style.display = "inline-flex";
+        debugDayNumEl.textContent = getEffectiveDecemberDay();
+      } else {
+        debugBadgeEl.style.display = "none";
+      }
+
+      const claimed = StateManager.getOpenedCount();
+      const total = CONFIG.TOTAL_DAYS;
+      const pct = Math.round((claimed / total) * 100);
+      progressTextEl.textContent = `${claimed} / ${total} Claimed`;
+      progressFillEl.style.width = `${pct}%`;
+    }
+
+    function openLootModal(day, reward) {
+      const rarityKey = (reward.rarity || "common").toLowerCase();
+      const style = RARITY_STYLES[rarityKey] || RARITY_STYLES.common;
+
+      lootModalEl.style.setProperty("--modal-rarity-color", style.color);
+      lootModalEl.style.setProperty("--modal-rarity-glow", style.glow);
+      lootModalEl.style.setProperty("--modal-rarity-bg", style.bg);
+
+      modalDayLabel.textContent = `December ${day}`;
+      modalRarityLabel.textContent = style.label;
+      modalRewardTitle.textContent = reward.title || `Day ${day} Reward`;
+      modalRewardText.innerHTML = reward.text || "";
+
+      // Cleanly hide image frame if reward.image is empty
+      if (reward.image && reward.image.trim() !== "") {
+        modalRewardImg.src = reward.image;
+        modalRewardImg.alt = reward.title || `December ${day} Reward`;
+        modalImageFrame.classList.remove("hidden");
+        modalRewardImg.onerror = () => {
+          modalImageFrame.classList.add("hidden");
+        };
+      } else {
+        modalRewardImg.removeAttribute("src");
+        modalImageFrame.classList.add("hidden");
+      }
+
+      modalBackdrop.classList.add("active");
+    }
+
+    function closeLootModal() {
+      modalBackdrop.classList.remove("active");
+    }
+
+    function openResetModal() {
+      soundFX.playSubtleClick();
+      resetPinInput.value = "";
+      resetErrorMsg.textContent = "";
+      resetModalBackdrop.classList.add("active");
+      setTimeout(() => resetPinInput.focus(), 60);
+    }
+
+    function closeResetModal() {
+      resetModalBackdrop.classList.remove("active");
+      resetPinInput.value = "";
+      resetErrorMsg.textContent = "";
+    }
+
+    /**
+- Builds or updates a single door tile in the 24-day grid.
+     */
+    function createDoorElement(day, effectiveDecDay) {
+      const slot = document.createElement("div");
+      slot.className = "door-slot";
+      slot.dataset.day = String(day);
+
+      const isOpened = StateManager.isOpened(day);
+      const isUnlockable = day <= effectiveDecDay;
+      const isToday = day === effectiveDecDay;
+
+      if (isOpened) {
+        slot.classList.add("state-opened");
+      } else if (isUnlockable) {
+        slot.classList.add("state-unlocked");
+      } else {
+        slot.classList.add("state-locked");
+      }
+
+      const assignedReward = isOpened ? StateManager.getAssignedReward(day) : null;
+      const rarityKey = assignedReward ? (assignedReward.rarity || "common").toLowerCase() : "common";
+      const rarityStyle = RARITY_STYLES[rarityKey] || RARITY_STYLES.common;
+
+      if (isOpened) {
+        slot.style.setProperty("--card-rarity-color", rarityStyle.color);
+        slot.style.setProperty("--card-rarity-bg", rarityStyle.bg);
+      }
+
+      const statusBadgeHTML = isUnlockable
+        ? `<span class="door-status-pill">✦ Ready</span>`
+        : `<span class="door-status-pill">
+             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+             </svg>
+             Locked
+           </span>`;
+
+      const previewArtHTML =
+        assignedReward && assignedReward.image && assignedReward.image.trim() !== ""
+          ? `<img src="${assignedReward.image}" alt="${assignedReward.title}" />`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="${rarityStyle.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+             </svg>`;
+
+      slot.innerHTML = `
+        <div class="door-card" role="button" tabindex="0" aria-label="December ${day} ${isOpened ? "Opened" : isUnlockable ? "Ready to Claim" : "Locked"}">
+          <!-- Front Door Face -->
+          <div class="door-face door-front">
+            ${isToday && !isOpened ? '<span class="today-ribbon" title="Today\'s Vault"></span>' : ""}
+            <span class="door-top-tag">Dec</span>
+            <span class="door-number">${day}</span>
+            ${statusBadgeHTML}
+          </div>
+
+          <!-- Back Revealed Reward Face -->
+          <div class="door-face door-back">
+            <div class="opened-header">
+              <span>DEC ${day}</span>
+              <span class="opened-rarity-dot" title="${rarityStyle.label}"></span>
+            </div>
+            <div class="opened-preview-art">
+              ${previewArtHTML}
+            </div>
+            <div class="opened-title">${assignedReward ? assignedReward.title : ""}</div>
+            <div class="opened-inspect-hint">View Loot</div>
+          </div>
+        </div>
+      `;
+
+      const handleActivate = () => {
+        const currentEffectiveDay = getEffectiveDecemberDay();
+
+        // 1. Locked Future Day
+        if (day > currentEffectiveDay && !StateManager.isOpened(day)) {
+          soundFX.playLockedThud();
+          slot.classList.remove("shake");
+          void slot.offsetWidth; // Force reflow to restart shake animation
+          slot.classList.add("shake");
+          showToast(`Patience! Unlocks on December ${day}`);
+          return;
+        }
+
+        // 2. Unlocked or Already Opened Day
+        const { reward, isFirstClaim } = StateManager.claimDay(day);
+        const rKey = (reward.rarity || "common").toLowerCase();
+        const rStyle = RARITY_STYLES[rKey] || RARITY_STYLES.common;
+
+        if (isFirstClaim) {
+          // Update card visuals to trigger 3D flip
+          slot.classList.remove("state-unlocked", "state-locked");
+          slot.classList.add("state-opened");
+          slot.style.setProperty("--card-rarity-color", rStyle.color);
+          slot.style.setProperty("--card-rarity-bg", rStyle.bg);
+
+          const backFace = slot.querySelector(".door-back");
+          const artHTML =
+            reward.image && reward.image.trim() !== ""
+              ? `<img src="${reward.image}" alt="${reward.title}" />`
+              : `<svg viewBox="0 0 24 24" fill="none" stroke="${rStyle.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                 </svg>`;
+
+          backFace.innerHTML = `
+            <div class="opened-header">
+              <span>DEC ${day}</span>
+              <span class="opened-rarity-dot" title="${rStyle.label}"></span>
+            </div>
+            <div class="opened-preview-art">${artHTML}</div>
+            <div class="opened-title">${reward.title}</div>
+            <div class="opened-inspect-hint">View Loot</div>
+          `;
+
+          updateHeaderAndProgress();
+          soundFX.playLootChime(rKey);
+          window.triggerConfettiBurst(rKey);
+
+          // Slight delay so the player sees the 3D door swing open right as the modal rises
+          setTimeout(() => {
+            openLootModal(day, reward);
+          }, 260);
+        } else {
+          // Re-inspecting an already claimed reward
+          soundFX.playSubtleClick();
+          openLootModal(day, reward);
+        }
+      };
+
+      slot.addEventListener("click", handleActivate);
+      slot.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleActivate();
+        }
+      });
+
+      return slot;
+    }
+
+    function renderCalendar() {
+      const effectiveDay = getEffectiveDecemberDay();
+      gridEl.innerHTML = "";
+      for (let day = 1; day <= CONFIG.TOTAL_DAYS; day++) {
+        gridEl.appendChild(createDoorElement(day, effectiveDay));
+      }
+      updateHeaderAndProgress();
+    }
+
+    /* ============================================================================
+7. EVENT LISTENERS & INITIALIZATION
+       ============================================================================ */
+    soundToggleBtn.addEventListener("click", () => {
+      soundFX.toggleMute();
+      updateSoundButtonUI();
+    });
+
+    modalCloseX.addEventListener("click", closeLootModal);
+    modalClaimBtn.addEventListener("click", closeLootModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        closeLootModal();
+      }
+    });
+
+    // Password-Protected Reset Handlers
+    resetBtn.addEventListener("click", openResetModal);
+    resetCloseX.addEventListener("click", closeResetModal);
+    resetCancelBtn.addEventListener("click", closeResetModal);
+    resetModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === resetModalBackdrop) {
+        closeResetModal();
+      }
+    });
+
+    resetPasswordForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = resetPinInput.value.trim();
+
+      if (entered === CONFIG.RESET_PASSWORD) {
+        closeResetModal();
+        StateManager.reset();
+        renderCalendar();
+        soundFX.playSubtleClick();
+        showToast("All Advent progress has been reset.");
+      } else {
+        soundFX.playLockedThud();
+        resetErrorMsg.textContent = "Wrong password! Try again.";
+        resetModalEl.classList.remove("shake");
+        void resetModalEl.offsetWidth;
+        resetModalEl.classList.add("shake");
+        resetPinInput.select();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (modalBackdrop.classList.contains("active")) {
+          closeLootModal();
+        }
+        if (resetModalBackdrop.classList.contains("active")) {
+          closeResetModal();
+        }
+      }
+    });
+
+    // Boot Application
+    StateManager.load();
+    updateSoundButtonUI();
+    renderCalendar();
+  </script>
+</body>
+</html>
