@@ -12,7 +12,7 @@
 
   <style>
     /* ==========================================================================
-1. DESIGN TOKENS & THEME VARIABLES (ENCHANTED PINK WINTER & GOLD)
+       1. DESIGN TOKENS & THEME VARIABLES (ENCHANTED PINK WINTER & GOLD)
        ========================================================================== */
     :root {
       --bg-obsidian: #590d38;
@@ -62,7 +62,7 @@
     }
 
     /* ==========================================================================
-2. RESET & BASE LAYOUT
+       2. RESET & BASE LAYOUT
        ========================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -138,7 +138,7 @@
     }
 
     /* ==========================================================================
-3. HEADER & PROGRESS HUD
+       3. HEADER & PROGRESS HUD
        ========================================================================== */
     .sanctum-header {
       background: linear-gradient(135deg, rgba(110, 18, 69, 0.72), rgba(74, 11, 46, 0.68));
@@ -349,7 +349,7 @@
     }
 
     /* ==========================================================================
-4. 24-DAY ADVENT CALENDAR GRID & DOOR STATES
+       4. 24-DAY ADVENT CALENDAR GRID & DOOR STATES
        ========================================================================== */
     .calendar-grid {
       display: grid;
@@ -689,7 +689,7 @@
     }
 
     /* ==========================================================================
-5. LOOT-REVEAL & PASSWORD RESET MODALS
+       5. LOOT-REVEAL & PASSWORD RESET MODALS
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -1029,7 +1029,7 @@
     }
 
     /* ==========================================================================
-6. TOAST NOTIFICATION & FOOTER
+       6. TOAST NOTIFICATION & FOOTER
        ========================================================================== */
     .toast-container {
       position: fixed;
@@ -1230,38 +1230,43 @@
 
   <script>
     /* ============================================================================
-1. CREATOR CONFIGURATION & REWARDS POOL (EDIT HERE!)
+       1. CREATOR CONFIGURATION & REWARDS POOL (EDIT HERE!)
        ============================================================================ */
 
     /**
-- CREATOR TESTING OVERRIDE:
-- Set to `null` for real-world calendar date gating.
-- Set to a number `1` through `24` (e.g., `5` or `24`) to simulate that day of December!
+     * CREATOR TESTING OVERRIDE:
+     * - Set to `null` for real-world calendar date gating.
+     * - Set to a number `1` through `24` (e.g., `5` or `24`) to simulate that day of December!
      */
     const DEBUG_OVERRIDE_DAY = null;
 
     /**
-- GENERAL APP SETTINGS:
-- - TOTAL_DAYS: Number of doors on the calendar (default: 24).
-- - RANDOMIZE_REWARDS:
--     true  = Daily Mystery Box mode (draws a random unclaimed reward from REWARDS_POOL
--             and permanently binds it to that day in localStorage).
--     false = Sequential mode (Day 1 gives index 0, Day 2 gives index 1, etc.).
-- - RESET_PASSWORD: Password required to reset calendar progress.
-- - STORAGE_KEY: Unique key for saving user progress in localStorage.
+     * GENERAL APP SETTINGS:
+     * - TOTAL_DAYS: Number of doors on the calendar (default: 24).
+     * - RANDOMIZE_REWARDS:
+     *     true  = Daily Mystery Box mode (draws a random unclaimed reward from REWARDS_POOL
+     *             and permanently binds it to that day in localStorage).
+     *     false = Sequential mode (Day 1 gives index 0, Day 2 gives index 1, etc.).
+     * - FORCED_REWARDS:
+     *     Pin specific December days (1-24) to exact 0-based indices in REWARDS_POOL.
+     *     Example: { 1: 14, 24: 0 } -> Day 1 gives index 14, Day 24 gives index 0.
+     *     Leave empty `{}` for full random/sequential behavior.
+     * - RESET_PASSWORD: Password required to reset calendar progress.
+     * - STORAGE_KEY: Unique key for saving user progress in localStorage.
      */
     const CONFIG = {
       TOTAL_DAYS: 24,
       RANDOMIZE_REWARDS: true,
+      FORCED_REWARDS: {
+        9 : 2
+      },
       RESET_PASSWORD: "0513",
       STORAGE_KEY: "pink_winter_advent_v1"
     };
 
     /**
-- Helper to generate crisp embedded SVG data-URI artwork so all 24 default rewards
-- render vibrant fantasy icons offline with zero broken links.
-- (You can replace any `image` property below with a standard URL like "images/gift1.png"
-- or leave it as "" to cleanly hide the image container.)
+     * Helper to generate crisp embedded SVG data-URI artwork so rewards without
+     * external image files render vibrant icons offline with zero broken links.
      */
     function createRewardArt(emoji, bgStart, bgEnd, ringColor) {
       const svg = `
@@ -1282,165 +1287,165 @@
     }
 
     /**
-- 24-ITEM REWARDS POOL (ORGANIZED BY RARITY)
-- Supported rarities: "legendary", "epic", "rare", "common"
+     * 24-ITEM REWARDS POOL (ORGANIZED BY RARITY)
+     * Supported rarities: "legendary", "epic", "rare", "common"
      */
     const REWARDS_POOL = [
       // =========================================================================
-      // LEGENDARY REWARDS (4)
+      // LEGENDARY REWARDS (Indices 0 - 3)
       // =========================================================================
       {
-        title: "Angel decoration",
+        title: "Angel decoration", // Index 0
         rarity: "legendary",
         image: "Angel.png",
         text: "Discord angel decoration for my angel pink"
       },
       {
-        title: "Bunny decoration",
+        title: "Bunny decoration", // Index 1
         rarity: "legendary",
         image: "bunny.png",
         text: "For honey bunny"
       },
       {
-        title: "Bonsai nameplate",
+        title: "Bonsai nameplate", // Index 2
         rarity: "legendary",
         image: "bonsai.png",
         text: "Discord bonsai cherry nameplate"
       },
       {
-        title: "Aurora Borealis Scroll",
+        title: "Aurora Borealis Scroll", // Index 3
         rarity: "legendary",
         image: "Meow.png",
         text: "Meow meow cat profile frame"
       },
 
       // =========================================================================
-      // EPIC REWARDS (6)
+      // EPIC REWARDS (Indices 4 - 9)
       // =========================================================================
       {
-        title: "Edge of Tomorrow (2014)",
+        title: "Edge of Tomorrow (2014)", // Index 4
         rarity: "epic",
         image: "Edge.png",
         text: "A movie for us to watch together."
       },
       {
-        title: "Knives Out (2019)",
+        title: "Knives Out (2019)", // Index 5
         rarity: "epic",
         image: "Knives.png",
         text: "A movie for us to watch together."
       },
       {
-        title: "Parasite (2019)",
+        title: "Parasite (2019)", // Index 6
         rarity: "epic",
         image: "parasite.png",
         text: "A movie for us to watch together."
       },
       {
-        title: "Baby Driver (2017)",
+        title: "Baby Driver (2017)", // Index 7
         rarity: "epic",
         image: "babydriver.png",
         text: "A movie for us to watch together."
       },
       {
-        title: "Game Night (2018)",
+        title: "Game Night (2018)", // Index 8
         rarity: "epic",
         image: "gamenight.png",
         text: "A movie for us to watch together."
       },
       {
-        title: "Train to Busan (2016)",
+        title: "Train to Busan (2016)", // Index 9
         rarity: "epic",
         image: "ttb.png",
         text: "A movie for us to watch together."
       },
 
       // =========================================================================
-      // RARE REWARDS (6)
+      // RARE REWARDS (Indices 10 - 15)
       // =========================================================================
       {
-        title: "Free 3 questions",
+        title: "Free 3 questions", // Index 10
         rarity: "rare",
         image: createRewardArt("❓", "#1e3a8a", "#090d16", "#38e8ff"),
         text: "You have free 3 questions to ask me."
       },
       {
-        title: "Matching pfps",
+        title: "Matching pfps", // Index 11
         rarity: "rare",
         image: "match1.png",
         text: "We have to match with this matching <3"
       },
       {
-        title: "LockScreen",
+        title: "LockScreen", // Index 12
         rarity: "rare",
         image: "lock.png",
         text: "we match this on our phones lock screens :) "
       },
       {
-        title: "Music",
+        title: "Music", // Index 13
         rarity: "rare",
         image: createRewardArt("🎵", "#1e293b", "#090d16", "#38e8ff"),
         text: "you give me 5 songs that i can only listen too in play list for the whole day"
       },
       {
-        title: "Escape",
+        title: "Escape", // Index 14
         rarity: "rare",
         image: createRewardArt("🏃‍♂️‍➡️", "#115e59", "#042f2e", "#5eead4"),
         text: "you have a forever one time permission to escape a question /movie pick / a problem between us with no consequences. use carefully"
       },
       {
-        title: "One Real Favor",
+        title: "One Real Favor", // Index 15
         rarity: "rare",
         image: createRewardArt("✋", "#0369a1", "#082032", "#38e8ff"),
         text: "I can do you one favor you want"
       },
 
       // =========================================================================
-      // COMMON REWARDS (8)
+      // COMMON REWARDS (Indices 16 - 23)
       // =========================================================================
       {
-        title: "Matching pfps",
+        title: "Matching pfps", // Index 16
         rarity: "common",
         image: "match2.png",
         text: "A pfp to match for the rest of the month."
       },
       {
-        title: "Luck",
+        title: "Luck", // Index 17
         rarity: "common",
         image: createRewardArt("🍀", "#451a03", "#1c1917", "#fbbf24"),
         text: "Gives you 2x luck on tomorrow roll"
       },
       {
-        title: "1 hour call",
+        title: "1 hour call", // Index 18
         rarity: "common",
         image: createRewardArt("📞", "#78350f", "#271409", "#fcd34d"),
         text: "Redeem when you feel no one wanna call it give you 1 hour call if possible"
       },
       {
-        title: "Valorant selection",
+        title: "Valorant selection", // Index 19
         rarity: "common",
         image: createRewardArt("🔫", "#881337", "#1f0913", "#fda4af"),
         text: "Next time we play valorant you get to choose what agent and guns should i use for the whole day"
       },
       {
-        title: "useless speech number 1",
+        title: "useless speech number 1", // Index 20
         rarity: "common",
         image: createRewardArt("💬", "#064e3b", "#052e16", "#6ee7b7"),
         text: "Let’s be real: if every single door had a Legendary prize behind it, the good ones wouldn’t even feel special. Today’s slot is strictly here to balance the drop rates. Take the Common pull with grace and try again tomorrow."
       },
       {
-        title: "useless speech number 2",
+        title: "useless speech number 2", // Index 21
         rarity: "common",
         image: createRewardArt("🧦", "#7f1d1d", "#1f0909", "#fca5a5"),
         text: "Congratulations. Against all odds, you clicked a button and unlocked a reward with zero monetary value. Most people would rage-quit after a pull this empty, yet here you are, handling it like a pro. Truly inspiring stuff."
       },
       {
-        title: "loading",
+        title: "loading", // Index 22
         rarity: "common",
         image: createRewardArt("🔃", "#7c2d12", "#1c0d06", "#fdba74"),
         text: "Consider this a loading screen tip between the actual prizes: drink some water, fix your posture, and remember that the good drops are still sitting in the pool waiting for you. That’s it. That’s the whole reward."
       },
       {
-        title: "matching pfp",
+        title: "matching pfp", // Index 23
         rarity: "common",
         image: "match3.png",
         text: "a pfp picture to match for the whole month."
@@ -1448,7 +1453,7 @@
     ];
 
     /* ============================================================================
-2. RARITY STYLING MAP
+       2. RARITY STYLING MAP
        ============================================================================ */
     const RARITY_STYLES = {
       common: {
@@ -1482,7 +1487,7 @@
     };
 
     /* ============================================================================
-3. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND FILES)
+       3. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND FILES)
        ============================================================================ */
     class SoundEngine {
       constructor() {
@@ -1609,7 +1614,7 @@
     const soundFX = new SoundEngine();
 
     /* ============================================================================
-4. BACKGROUND SNOW & CONFETTI PARTICLE CANVASES
+       4. BACKGROUND SNOW & CONFETTI PARTICLE CANVASES
        ============================================================================ */
     (function initParticleSystems() {
       const snowCanvas = document.getElementById("snow-canvas");
@@ -1760,7 +1765,7 @@
     })();
 
     /* ============================================================================
-5. DATE-GATING, PERSISTENCE & REWARD ENGINE
+       5. DATE-GATING, PERSISTENCE & REWARD ENGINE
        ============================================================================ */
     const StateManager = {
       data: {
@@ -1812,20 +1817,28 @@
       },
 
       /**
-- Permanently binds a reward from REWARDS_POOL to a given day when first opened.
+       * Permanently binds a reward from REWARDS_POOL to a given day when first opened.
+       * Checks CONFIG.FORCED_REWARDS first, then falls back to random or sequential assignment.
        */
       claimDay(day) {
         const key = String(day);
         const isFirstClaim = !this.data.openedDays[key];
 
         if (this.data.assignedRewards[key] === undefined) {
+          const forcedIndex = CONFIG.FORCED_REWARDS?.[day];
           let chosenIndex = (day - 1) % REWARDS_POOL.length;
 
-          if (CONFIG.RANDOMIZE_REWARDS) {
-            const usedIndices = new Set(Object.values(this.data.assignedRewards));
+          if (typeof forcedIndex === "number" && REWARDS_POOL[forcedIndex]) {
+            chosenIndex = forcedIndex;
+          } else if (CONFIG.RANDOMIZE_REWARDS) {
+            const reservedIndices = new Set([
+              ...Object.values(this.data.assignedRewards),
+              ...Object.values(CONFIG.FORCED_REWARDS || {})
+            ]);
+
             const availableIndices = [];
             for (let i = 0; i < REWARDS_POOL.length; i++) {
-              if (!usedIndices.has(i)) {
+              if (!reservedIndices.has(i)) {
                 availableIndices.push(i);
               }
             }
@@ -1858,11 +1871,11 @@
     };
 
     /**
-- Determines which day of December is currently active for unlocking.
-- - If DEBUG_OVERRIDE_DAY is set (1..24), uses that value.
-- - Otherwise checks local Date():
--     - In December (month === 11): returns date.getDate() (1..31).
--     - Before December (month < 11): returns 0 (all doors locked until Dec 1).
+     * Determines which day of December is currently active for unlocking.
+     * - If DEBUG_OVERRIDE_DAY is set (1..24), uses that value.
+     * - Otherwise checks local Date():
+     *     - In December (month === 11): returns date.getDate() (1..31).
+     *     - Before December (month < 11): returns 0 (all doors locked until Dec 1).
      */
     function getEffectiveDecemberDay() {
       if (typeof DEBUG_OVERRIDE_DAY === "number" && !Number.isNaN(DEBUG_OVERRIDE_DAY)) {
@@ -1877,7 +1890,7 @@
     }
 
     /* ============================================================================
-6. UI RENDERING & INTERACTION CONTROLLER
+       6. UI RENDERING & INTERACTION CONTROLLER
        ============================================================================ */
     const gridEl = document.getElementById("calendar-grid");
     const dateTextEl = document.getElementById("date-text");
@@ -2019,7 +2032,7 @@
     }
 
     /**
-- Builds or updates a single door tile in the 24-day grid.
+     * Builds or updates a single door tile in the 24-day grid.
      */
     function createDoorElement(day, effectiveDecDay) {
       const slot = document.createElement("div");
@@ -2168,7 +2181,7 @@
     }
 
     /* ============================================================================
-7. EVENT LISTENERS & INITIALIZATION
+       7. EVENT LISTENERS & INITIALIZATION
        ============================================================================ */
     soundToggleBtn.addEventListener("click", () => {
       soundFX.toggleMute();
