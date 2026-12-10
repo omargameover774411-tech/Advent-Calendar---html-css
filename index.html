@@ -12,7 +12,7 @@
 
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS & THEME VARIABLES (ENCHANTED PINK WINTER & GOLD)
+1. DESIGN TOKENS & THEME VARIABLES (ENCHANTED PINK WINTER & GOLD)
        ========================================================================== */
     :root {
       --bg-obsidian: #590d38;
@@ -62,7 +62,7 @@
     }
 
     /* ==========================================================================
-       2. RESET & BASE LAYOUT
+2. RESET & BASE LAYOUT
        ========================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -138,7 +138,7 @@
     }
 
     /* ==========================================================================
-       3. HEADER & PROGRESS HUD
+3. HEADER & PROGRESS HUD
        ========================================================================== */
     .sanctum-header {
       background: linear-gradient(135deg, rgba(110, 18, 69, 0.72), rgba(74, 11, 46, 0.68));
@@ -349,7 +349,7 @@
     }
 
     /* ==========================================================================
-       4. 24-DAY ADVENT CALENDAR GRID & DOOR STATES
+4. 24-DAY ADVENT CALENDAR GRID & DOOR STATES
        ========================================================================== */
     .calendar-grid {
       display: grid;
@@ -689,7 +689,7 @@
     }
 
     /* ==========================================================================
-       5. LOOT-REVEAL & PASSWORD RESET MODALS
+5. LOOT-REVEAL & PASSWORD RESET MODALS
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -1029,7 +1029,7 @@
     }
 
     /* ==========================================================================
-       6. TOAST NOTIFICATION & FOOTER
+6. TOAST NOTIFICATION & FOOTER
        ========================================================================== */
     .toast-container {
       position: fixed;
@@ -1230,43 +1230,45 @@
 
   <script>
     /* ============================================================================
-       1. CREATOR CONFIGURATION & REWARDS POOL (EDIT HERE!)
+1. CREATOR CONFIGURATION & REWARDS POOL (EDIT HERE!)
        ============================================================================ */
 
     /**
-     * CREATOR TESTING OVERRIDE:
-     * - Set to `null` for real-world calendar date gating.
-     * - Set to a number `1` through `24` (e.g., `5` or `24`) to simulate that day of December!
+- CREATOR TESTING OVERRIDE:
+- - Set to `null` for real-world calendar date gating.
+- - Set to a number `1` through `24` (e.g., `5` or `24`) to simulate that day of December!
      */
     const DEBUG_OVERRIDE_DAY = null;
 
     /**
-     * GENERAL APP SETTINGS:
-     * - TOTAL_DAYS: Number of doors on the calendar (default: 24).
-     * - RANDOMIZE_REWARDS:
-     *     true  = Daily Mystery Box mode (draws a random unclaimed reward from REWARDS_POOL
-     *             and permanently binds it to that day in localStorage).
-     *     false = Sequential mode (Day 1 gives index 0, Day 2 gives index 1, etc.).
-     * - FORCED_REWARDS:
-     *     Pin specific December days (1-24) to exact 0-based indices in REWARDS_POOL.
-     *     Example: { 1: 14, 24: 0 } -> Day 1 gives index 14, Day 24 gives index 0.
-     *     Leave empty `{}` for full random/sequential behavior.
-     * - RESET_PASSWORD: Password required to reset calendar progress.
-     * - STORAGE_KEY: Unique key for saving user progress in localStorage.
+- GENERAL APP SETTINGS:
+- - TOTAL_DAYS: Number of doors on the calendar (default: 24).
+- - RANDOMIZE_REWARDS:
+-     true  = Daily Mystery Box mode (draws a random unclaimed reward from REWARDS_POOL
+-             and permanently binds it to that day in localStorage).
+-     false = Sequential mode (Day 1 gives index 0, Day 2 gives index 1, etc.).
+- - FORCED_REWARDS:
+-     Pin specific December days (1-24) to exact 0-based indices in REWARDS_POOL.
+-     Example: { 1: 14, 24: 0 } -> Day 1 gives index 14, Day 24 gives index 0.
+-     Always overrides any previously saved reward for that day.
+- - RESET_PASSWORD: Password required to reset calendar progress.
+- - STORAGE_KEY: Unique key for saving user progress in localStorage.
      */
     const CONFIG = {
       TOTAL_DAYS: 24,
       RANDOMIZE_REWARDS: true,
       FORCED_REWARDS: {
-        10 : 2
+        10: 2
       },
+      FORCE_SYNC_ID: "reset_dec10_v1",
+      RESET_DAYS: [10],
       RESET_PASSWORD: "0513",
       STORAGE_KEY: "pink_winter_advent_v1"
     };
 
     /**
-     * Helper to generate crisp embedded SVG data-URI artwork so rewards without
-     * external image files render vibrant icons offline with zero broken links.
+- Helper to generate crisp embedded SVG data-URI artwork so rewards without
+- external image files render vibrant icons offline with zero broken links.
      */
     function createRewardArt(emoji, bgStart, bgEnd, ringColor) {
       const svg = `
@@ -1287,8 +1289,8 @@
     }
 
     /**
-     * 24-ITEM REWARDS POOL (ORGANIZED BY RARITY)
-     * Supported rarities: "legendary", "epic", "rare", "common"
+- 24-ITEM REWARDS POOL (ORGANIZED BY RARITY)
+- Supported rarities: "legendary", "epic", "rare", "common"
      */
     const REWARDS_POOL = [
       // =========================================================================
@@ -1453,7 +1455,7 @@
     ];
 
     /* ============================================================================
-       2. RARITY STYLING MAP
+2. RARITY STYLING MAP
        ============================================================================ */
     const RARITY_STYLES = {
       common: {
@@ -1487,7 +1489,7 @@
     };
 
     /* ============================================================================
-       3. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND FILES)
+3. WEB AUDIO API SYNTHESIZER (NO EXTERNAL SOUND FILES)
        ============================================================================ */
     class SoundEngine {
       constructor() {
@@ -1614,7 +1616,7 @@
     const soundFX = new SoundEngine();
 
     /* ============================================================================
-       4. BACKGROUND SNOW & CONFETTI PARTICLE CANVASES
+4. BACKGROUND SNOW & CONFETTI PARTICLE CANVASES
        ============================================================================ */
     (function initParticleSystems() {
       const snowCanvas = document.getElementById("snow-canvas");
@@ -1765,12 +1767,13 @@
     })();
 
     /* ============================================================================
-       5. DATE-GATING, PERSISTENCE & REWARD ENGINE
+5. DATE-GATING, PERSISTENCE & REWARD ENGINE
        ============================================================================ */
     const StateManager = {
       data: {
-        openedDays: {},     // e.g. { "1": true, "2": true }
-        assignedRewards: {} // e.g. { "1": 14, "2": 3 } (maps day number -> index in REWARDS_POOL)
+        openedDays: {},
+        assignedRewards: {},
+        completedSyncs: {} // <-- ADD THIS LINE
       },
 
       load() {
@@ -1781,11 +1784,45 @@
             if (parsed && typeof parsed === "object") {
               this.data.openedDays = parsed.openedDays || {};
               this.data.assignedRewards = parsed.assignedRewards || {};
+              this.data.completedSyncs = parsed.completedSyncs || {}; // <-- ADD THIS LINE
             }
           }
         } catch (err) {
           console.warn("Unable to read Advent Calendar progress from localStorage:", err);
         }
+
+        let updated = false;
+
+        // 1. One-time targeted day reset (runs once per FORCE_SYNC_ID)
+        if (
+          CONFIG.FORCE_SYNC_ID &&
+          Array.isArray(CONFIG.RESET_DAYS) &&
+          CONFIG.RESET_DAYS.length > 0 &&
+          !this.data.completedSyncs?.[CONFIG.FORCE_SYNC_ID]
+        ) {
+          this.data.completedSyncs = this.data.completedSyncs || {};
+          for (const dayNum of CONFIG.RESET_DAYS) {
+            const key = String(dayNum);
+            delete this.data.openedDays[key];
+            delete this.data.assignedRewards[key];
+          }
+          this.data.completedSyncs[CONFIG.FORCE_SYNC_ID] = true;
+          updated = true;
+        }
+
+        // 2. Always enforce FORCED_REWARDS over any previously cached assignments
+        if (CONFIG.FORCED_REWARDS) {
+          for (const [dayKey, forcedIdx] of Object.entries(CONFIG.FORCED_REWARDS)) {
+            if (typeof forcedIdx === "number" && REWARDS_POOL[forcedIdx]) {
+              if (this.data.assignedRewards[dayKey] !== forcedIdx) {
+                this.data.assignedRewards[dayKey] = forcedIdx;
+                updated = true;
+              }
+            }
+          }
+        }
+
+        if (updated) this.save();
       },
 
       save() {
@@ -1817,20 +1854,21 @@
       },
 
       /**
-       * Permanently binds a reward from REWARDS_POOL to a given day when first opened.
-       * Checks CONFIG.FORCED_REWARDS first, then falls back to random or sequential assignment.
+- Permanently binds a reward from REWARDS_POOL to a given day when first opened.
+- Checks CONFIG.FORCED_REWARDS first (and enforces it even if previously assigned),
+- then falls back to random or sequential assignment.
        */
       claimDay(day) {
         const key = String(day);
         const isFirstClaim = !this.data.openedDays[key];
+        const forcedIndex = CONFIG.FORCED_REWARDS?.[day];
 
-        if (this.data.assignedRewards[key] === undefined) {
-          const forcedIndex = CONFIG.FORCED_REWARDS?.[day];
+        if (typeof forcedIndex === "number" && REWARDS_POOL[forcedIndex]) {
+          this.data.assignedRewards[key] = forcedIndex;
+        } else if (this.data.assignedRewards[key] === undefined) {
           let chosenIndex = (day - 1) % REWARDS_POOL.length;
 
-          if (typeof forcedIndex === "number" && REWARDS_POOL[forcedIndex]) {
-            chosenIndex = forcedIndex;
-          } else if (CONFIG.RANDOMIZE_REWARDS) {
+          if (CONFIG.RANDOMIZE_REWARDS) {
             const reservedIndices = new Set([
               ...Object.values(this.data.assignedRewards),
               ...Object.values(CONFIG.FORCED_REWARDS || {})
@@ -1871,11 +1909,11 @@
     };
 
     /**
-     * Determines which day of December is currently active for unlocking.
-     * - If DEBUG_OVERRIDE_DAY is set (1..24), uses that value.
-     * - Otherwise checks local Date():
-     *     - In December (month === 11): returns date.getDate() (1..31).
-     *     - Before December (month < 11): returns 0 (all doors locked until Dec 1).
+- Determines which day of December is currently active for unlocking.
+- - If DEBUG_OVERRIDE_DAY is set (1..24), uses that value.
+- - Otherwise checks local Date():
+-     - In December (month === 11): returns date.getDate() (1..31).
+-     - Before December (month < 11): returns 0 (all doors locked until Dec 1).
      */
     function getEffectiveDecemberDay() {
       if (typeof DEBUG_OVERRIDE_DAY === "number" && !Number.isNaN(DEBUG_OVERRIDE_DAY)) {
@@ -1890,7 +1928,7 @@
     }
 
     /* ============================================================================
-       6. UI RENDERING & INTERACTION CONTROLLER
+6. UI RENDERING & INTERACTION CONTROLLER
        ============================================================================ */
     const gridEl = document.getElementById("calendar-grid");
     const dateTextEl = document.getElementById("date-text");
@@ -2032,7 +2070,7 @@
     }
 
     /**
-     * Builds or updates a single door tile in the 24-day grid.
+- Builds or updates a single door tile in the 24-day grid.
      */
     function createDoorElement(day, effectiveDecDay) {
       const slot = document.createElement("div");
@@ -2181,7 +2219,7 @@
     }
 
     /* ============================================================================
-       7. EVENT LISTENERS & INITIALIZATION
+7. EVENT LISTENERS & INITIALIZATION
        ============================================================================ */
     soundToggleBtn.addEventListener("click", () => {
       soundFX.toggleMute();
